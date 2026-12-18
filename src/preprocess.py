@@ -125,6 +125,8 @@ DEFAULT_POOL_COLS: Tuple[str, ...] = (
     "diag_2",
     "diag_3",
 )
+
+
 # data csv location
 def find_repo_root(start: Path | None = None) -> Path:
    
@@ -138,3 +140,28 @@ def find_repo_root(start: Path | None = None) -> Path:
         "no data/diabetic_data.csv in "
         f"{origin}."
     )
+
+# id mapping location
+def load_id_mapping(data_dir: Path | str) -> Dict[str, Dict[int, str]]:
+    data_path = Path(data_dir)
+    map_path = next(
+        (p for p in data_path.iterdir() if p.name.lower() == "ids_mapping.csv"),
+        None,
+    )
+    if map_path is None:
+        raise FileNotFoundError(f"mapping csv not found in {data_path}")
+
+    tables: Dict[str, Dict[int, str]] = {}
+    current: Dict[int, str] | None = None
+    with open(map_path, newline="", encoding="utf-8-sig") as f:
+        for row in csv.reader(f):
+            if not row or not row[0].strip():
+                continue
+            key = row[0].strip()
+            if key.endswith("_id"):
+                current = tables.setdefault(key, {})
+            else:
+                if current is None:
+                    raise ValueError(f"row before header: {row}")
+                current[int(key)] = ",".join(row[1:]).strip()
+    return tables
