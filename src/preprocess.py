@@ -19,3 +19,109 @@ from sklearn.preprocessing import (
     StandardScaler,
 )
 
+
+#  column groups 
+ID_COLS: List[str] = ["encounter_id", "patient_nbr"]
+CODE_COLS: List[str] = [
+    "admission_type_id",
+    "discharge_disposition_id",
+    "admission_source_id",
+]
+NUM_COLS: List[str] = [
+    "time_in_hospital",
+    "num_lab_procedures",
+    "num_procedures",
+    "num_medications",
+    "number_outpatient",
+    "number_emergency",
+    "number_inpatient",
+    "number_diagnoses",
+]
+MED_COLS: List[str] = [
+    "metformin",
+    "repaglinide",
+    "nateglinide",
+    "chlorpropamide",
+    "glimepiride",
+    "acetohexamide",
+    "glipizide",
+    "glyburide",
+    "tolbutamide",
+    "pioglitazone",
+    "rosiglitazone",
+    "acarbose",
+    "miglitol",
+    "troglitazone",
+    "tolazamide",
+    "examide",
+    "citoglipton",
+    "insulin",
+    "glyburide-metformin",
+    "glipizide-metformin",
+    "glimepiride-pioglitazone",
+    "metformin-rosiglitazone",
+    "metformin-pioglitazone",
+]
+TARGET_COL: str = "readmitted_30"
+GROUP_COL: str = "patient_nbr"
+
+# hidden missing
+HIDDEN_MISSING_LABELS = {"null", "not mapped", "not available", "unknown/invalid"}
+
+# Constant values
+CONSTANT_MED_COLS: List[str] = ["examide", "citoglipton"]
+NEAR_CONSTANT_MED_COLS: List[str] = [
+    "chlorpropamide",
+    "acetohexamide",
+    "tolbutamide",
+    "miglitol",
+    "troglitazone",
+    "tolazamide",
+    "glipizide-metformin",
+    "glimepiride-pioglitazone",
+    "metformin-rosiglitazone",
+    "metformin-pioglitazone",
+]
+ACTIVE_MED_COLS: List[str] = [
+    c for c in MED_COLS if c not in CONSTANT_MED_COLS and c not in NEAR_CONSTANT_MED_COLS
+]
+
+# hidden no info codes
+DEFAULT_HIDDEN_NO_INFO_CODES: Dict[str, List[int]] = {
+    "admission_type_id": [5, 6, 8],
+    "discharge_disposition_id": [18, 25, 26],
+    "admission_source_id": [9, 15, 17, 20, 21],
+}
+
+ENGINEERED_COUNT_COLS: List[str] = [
+    "total_prior_visits",
+    "num_active_meds",
+    "num_med_changes",
+    "num_med_up",
+    "num_med_down",
+]
+ENGINEERED_RATIO_BINARY_COLS: List[str] = [
+    "inpatient_ratio",
+    "has_prior_inpatient",
+    "a1c_measured",
+]
+
+# category orders for testing
+AGE_ORDER: List[str] = [
+    "[0-10)", "[10-20)", "[20-30)", "[30-40)", "[40-50)",
+    "[50-60)", "[60-70)", "[70-80)", "[80-90)", "[90-100)",
+]
+A1C_ORDER: List[str] = ["Not_Tested", "Norm", ">7", ">8"]
+GLU_ORDER: List[str] = ["Not_Tested", "Norm", ">200", ">300"]
+MED_ORDER: List[str] = ["No", "Down", "Steady", "Up"]
+
+DEFAULT_POOL_COLS: Tuple[str, ...] = (
+    "medical_specialty",
+    "payer_code",
+    "admission_type_id",
+    "discharge_disposition_id",
+    "admission_source_id",
+    "diag_1",
+    "diag_2",
+    "diag_3",
+)
