@@ -1,0 +1,12 @@
+numpy==2.0.2
+pandas==2.2.3
+scipy==1.15.3
+scikit-learn==1.6.1
+imbalanced-learn==0.13.0
+tensorflow==2.18.1
+keras==3.16.0
+matplotlib==3.10.9
+seaborn==0.13.2
+jupyter==1.1.1
+ipykernel==7.4.0
+nbconvert==7.18.0
