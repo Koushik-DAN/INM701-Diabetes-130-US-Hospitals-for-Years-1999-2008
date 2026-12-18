@@ -207,3 +207,38 @@ def get_excluded_discharge_codes(id_map: Dict[str, Dict[int, str]]) -> List[int]
     if not codes:
         raise ValueError("no expired or hospice codes  .")
     return codes
+
+
+
+
+def filter_cohort(
+    df: pd.DataFrame,
+    id_map: Dict[str, Dict[int, str]],
+) -> Tuple[pd.DataFrame, Dict[str, object]]:
+    
+    exclude_codes = get_excluded_discharge_codes(id_map)
+    is_excluded = df["discharge_disposition_id"].isin(exclude_codes)
+
+    cohort = df.loc[~is_excluded].copy()
+
+    # standardise invalid gender labels 
+    invalid_gender_mask = ~cohort["gender"].isin(["Female", "Male"])
+    n_invalid_gender = int(invalid_gender_mask.sum())
+    cohort.loc[invalid_gender_mask, "gender"] = "Unknown"
+
+    cohort[TARGET_COL] = (cohort["readmitted"] == "<30").astype(int)
+    cohort = cohort.reset_index(drop=True)
+
+    summary: Dict[str, object] = {
+        "raw_rows": int(len(df)),
+        "raw_unique_patients": int(df[GROUP_COL].nunique()),
+        "excluded_discharge_codes": exclude_codes,
+        "excluded_rows": int(is_excluded.sum()),
+        "cohort_rows": int(len(cohort)),
+        "cohort_unique_patients": int(cohort[GROUP_COL].nunique()),
+        "invalid_gender_mapped": n_invalid_gender,
+        "positive_count": int(cohort[TARGET_COL].sum()),
+        "positive_rate": float(cohort[TARGET_COL].mean()),
+    }
+    return cohort, summary
+
