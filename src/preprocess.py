@@ -125,3 +125,16 @@ DEFAULT_POOL_COLS: Tuple[str, ...] = (
     "diag_2",
     "diag_3",
 )
+# data csv location
+def find_repo_root(start: Path | None = None) -> Path:
+   
+    origin = (start or Path.cwd()).resolve()
+    for candidate in (origin, *origin.parents):
+        if (candidate / "data" / "diabetic_data.csv").exists():
+            return candidate
+        if (candidate / "coursework" / "data" / "diabetic_data.csv").exists():
+            return candidate / "coursework"
+    raise FileNotFoundError(
+        "no data/diabetic_data.csv in "
+        f"{origin}."
+    )
