@@ -165,3 +165,32 @@ def load_id_mapping(data_dir: Path | str) -> Dict[str, Dict[int, str]]:
                     raise ValueError(f"row before header: {row}")
                 current[int(key)] = ",".join(row[1:]).strip()
     return tables
+
+# load raw data
+def load_raw_data(data_dir: Path | str | None = None) -> Tuple[pd.DataFrame, Dict[str, Dict[int, str]]]:
+    
+    data_path = Path(data_dir) if data_dir is not None else find_repo_root() / "data"
+    csv_path = data_path / "diabetic_data.csv"
+    if not csv_path.exists():
+        raise FileNotFoundError(f"no dataset at {csv_path}")
+
+    df = pd.read_csv(
+        csv_path,
+        na_values=["?"],
+        keep_default_na=False,
+        low_memory=False,
+    )
+    id_map = load_id_mapping(data_path)
+
+    # data  checks 
+    assert df.shape == (101766, 50), f"err dataset shape: {df.shape}"
+    assert df["encounter_id"].is_unique, "encounter_id identify each row"
+    assert (df["A1Cresult"] == "None").any(), "no A1Cresult NaN"
+    assert (df["max_glu_serum"] == "None").any(), "no max_glu_serum NaN "
+    assert set(df["readmitted"]) == {"<30", ">30", "NO"}, "unexpected readmitted labels"
+
+    for col in CODE_COLS:
+        unmapped = set(df[col].unique()) - set(id_map[col])
+        assert not unmapped, f"unmapped codes in {col}: {unmapped}"
+
+    return df, id_map
