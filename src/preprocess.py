@@ -194,3 +194,16 @@ def load_raw_data(data_dir: Path | str | None = None) -> Tuple[pd.DataFrame, Dic
         assert not unmapped, f"unmapped codes in {col}: {unmapped}"
 
     return df, id_map
+
+
+# exclude discharge codes
+def get_excluded_discharge_codes(id_map: Dict[str, Dict[int, str]]) -> List[int]:
+    disp_table = id_map["discharge_disposition_id"]
+    codes = sorted(
+        code
+        for code, desc in disp_table.items()
+        if ("expired" in desc.lower()) or ("hospice" in desc.lower())
+    )
+    if not codes:
+        raise ValueError("no expired or hospice codes  .")
+    return codes
