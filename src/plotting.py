@@ -99,3 +99,43 @@ def save_fig(
 
 def _color_for(name: str, idx: int) -> str:
     return MODEL_COLORS.get(name, PALETTE[idx % len(PALETTE)])
+
+
+
+def plot_pr_curves(
+    ax: plt.Axes,
+    y_true: np.ndarray,
+    model_scores: Mapping[str, np.ndarray],
+    title: str = "Precision-Recall Curves",
+) -> plt.Axes:
+    y_true = np.asarray(y_true, dtype=int)
+    base_rate = float(y_true.mean())
+
+    for idx, (name, scores) in enumerate(model_scores.items()):
+        prec, rec, _ = precision_recall_curve(y_true, scores)
+        ap = average_precision_score(y_true, scores)
+        ax.plot(
+            rec,
+            prec,
+            linewidth=2.0,
+            color=_color_for(name, idx),
+            label=f"{name} (PR-AUC = {ap:.3f})",
+        )
+
+    ax.axhline(
+        base_rate,
+        color=LIGHT_GREY,
+        linestyle="--",
+        linewidth=1.3,
+        label=f"No-skill baseline ({base_rate:.3f})",
+    )
+    ax.set(
+        xlim=(0.0, 1.0),
+        ylim=(0.0, 1.0),
+        xlabel="Recall (Sensitivity)",
+        ylabel="Precision (Positive Predictive Value)",
+        title=title,
+    )
+    ax.legend(loc="upper right")
+    return ax
+
