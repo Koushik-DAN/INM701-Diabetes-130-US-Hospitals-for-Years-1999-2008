@@ -71,3 +71,27 @@ def apply_style(report_mode: bool = False) -> None:
             "legend.fontsize": 9,
         }
     )
+
+
+def save_fig(
+    fig: plt.Figure,
+    name: str,
+    subdir: str | None = None,
+    dpi: int | None = None,
+    show: bool = True,
+    root: Path | None = None,
+) -> Path:
+    
+    base = (root or find_repo_root()) / "figures"
+    out_dir = base / subdir if subdir else base
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / name
+    save_kwargs = {"bbox_inches": "tight"}
+    if dpi is not None:
+        save_kwargs["dpi"] = dpi
+    fig.savefig(out_path, **save_kwargs)
+    if show:
+        plt.show()
+    else:
+        plt.close(fig)
+    return out_path
