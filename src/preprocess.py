@@ -518,3 +518,119 @@ class RareCategoryPooler(BaseEstimator, TransformerMixin):
                 df[col] = s.where(s.isin(keep), self.other_label)
         return df
 
+def build_preprocessor(
+    hidden_codes: Dict[str, List[int]] | None = None,
+    scale_numeric: bool = True,
+    log_counts: bool = True,
+    use_icd9_grouping: bool = True,
+    use_engineered_aggregates: bool = True,
+    drop_high_missing_nominals: bool = False,
+    drop_near_constant_meds: bool = True,
+    ordinal_mode: bool = False,
+    rare_min_freq: float = 0.01,
+) -> Pipeline:
+   
+    count_cols = list(NUM_COLS) + (
+        list(ENGINEERED_COUNT_COLS) if use_engineered_aggregates else []
+    )
+    ratio_cols = list(ENGINEERED_RATIO_BINARY_COLS) if use_engineered_aggregates else []
+
+    med_cols = list(ACTIVE_MED_COLS) if drop_near_constant_meds else [
+        c for c in MED_COLS if c not in CONSTANT_MED_COLS
+    ]
+    nominal_cols = [
+        "race",
+        "gender",
+        "admission_type_id",
+        "discharge_disposition_id",
+        "admission_source_id",
+        "diag_1",
+        "diag_2",
+        "diag_3",
+        "change",
+        "diabetesMed",
+    ]
+    if not drop_high_missing_nominals:
+        nominal_cols.extend(["payer_code", "medical_specialty"])
+
+    #  count pipeline
+    count_steps: List[Tuple[str, object]] = [
+        ("impute", SimpleImputer(strategy="median"))
+    ]
+    if log_counts:
+        count_steps.append(
+            ("log1p", FunctionTransformer(_safe_log1p, feature_names_out="one-to-one"))
+        )
+    if scale_numeric:
+        count_steps.append(("scale", StandardScaler()))
+    count_pipe = Pipeline(count_steps)
+
+    transformers: List[Tuple[str, object, List[str]]] = [
+        ("counts", count_pipe, count_cols),
+    ]
+
+    if ratio_cols:
+        ratio_steps: List[Tuple[str, object]] = [
+            ("impute", SimpleImputer(strategy="median"))
+        ]
+        if scale_numeric:
+            ratio_steps.append(("scale", StandardScaler()))
+        transformers.append(("ratios", Pipeline(ratio_steps), ratio_cols))
+
+    if ordinal_mode:
+        ord_cols = ["age", "A1Cresult", "max_glu_serum"] + med_cols
+        ord_categories = [AGE_ORDER, A1C_ORDER, GLU_ORDER] + [MED_ORDER] * len(med_cols)
+        ord_steps: List[Tuple[str, object]] = [
+            (
+                "ord",
+                OrdinalEncoder(
+                    categories=ord_categories,
+                    handle_unknown="use_encoded_value",
+                    unknown_value=-1,
+                ),
+            )
+        ]
+        if scale_numeric:
+            ord_steps.append(("scale", StandardScaler()))
+        transformers.append(("ord_feats", Pipeline(ord_steps), ord_cols))
+        ohe_cols = nominal_cols
+    else:
+        ohe_cols = nominal_cols + ["age", "A1Cresult", "max_glu_serum"] + med_cols
+
+    ohe_pipe = Pipeline(
+        [
+            (
+                "ohe",
+                OneHotEncoder(
+                    handle_unknown="ignore",
+                    sparse_output=False,
+                    drop="if_binary",
+                    dtype=np.float32,
+                ),
+            )
+        ]
+    )
+    transformers.append(("cat", ohe_pipe, ohe_cols))
+
+    col_transformer = ColumnTransformer(
+        transformers=transformers,
+        remainder="drop",
+        verbose_feature_names_out=False,
+    )
+
+    return Pipeline(
+        [
+            (
+                "clinical_fe",
+                ClinicalFeatureEngineer(
+                    hidden_codes=hidden_codes,
+                    use_icd9_grouping=use_icd9_grouping,
+                    use_engineered_aggregates=use_engineered_aggregates,
+                    drop_high_missing_nominals=drop_high_missing_nominals,
+                    drop_near_constant_meds=drop_near_constant_meds,
+                ),
+            ),
+            ("rare_pooler", RareCategoryPooler(min_freq=rare_min_freq)),
+            ("encoder", col_transformer),
+        ]
+    )
