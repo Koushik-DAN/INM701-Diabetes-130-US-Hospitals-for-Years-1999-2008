@@ -15,3 +15,15 @@ from sklearn.metrics import (
 
 from src.evaluation import evaluate_calibration
 from src.preprocess import find_repo_root
+
+
+BLUE = "#257de0"
+ORANGE = "#f47230"
+INK = "#191919"
+GREY = "#666666"
+LIGHT_GREY = "#c2c2c2"
+TEAL = "#1b9e77"
+PURPLE = "#7570b3"
+RED = "#c9302f"
+
+PALETTE = [BLUE, ORANGE, TEAL, PURPLE, GREY, RED]
