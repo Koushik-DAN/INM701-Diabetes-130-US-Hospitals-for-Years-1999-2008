@@ -27,3 +27,15 @@ PURPLE = "#7570b3"
 RED = "#c9302f"
 
 PALETTE = [BLUE, ORANGE, TEAL, PURPLE, GREY, RED]
+
+
+MODEL_COLORS: Dict[str, str] = {
+    "Dummy (Stratified)": LIGHT_GREY,
+    "Dummy (Most Frequent)": LIGHT_GREY,
+    "Dummy": LIGHT_GREY,
+    "Logistic Regression": GREY,
+    "Random Forest": BLUE,
+    "Keras MLP": ORANGE,
+    "Linear SVM": TEAL,
+    "Decision Tree": PURPLE,
+}
