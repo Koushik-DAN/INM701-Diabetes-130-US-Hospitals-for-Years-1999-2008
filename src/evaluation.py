@@ -244,3 +244,35 @@ def evaluate_calibration(
         "prob_true": prob_true,
         "prob_pred": prob_pred,
     }
+
+
+
+def paired_fold_test(
+    scores_a: np.ndarray | List[float],
+    scores_b: np.ndarray | List[float],
+) -> Dict[str, float]:
+   
+    a = np.asarray(scores_a, dtype=float)
+    b = np.asarray(scores_b, dtype=float)
+    if len(a) != len(b):
+        raise ValueError("not have same length")
+
+    diff = a - b
+    t_stat, t_p = stats.ttest_rel(a, b)
+    if np.allclose(diff, 0.0):
+        w_stat, w_p = 0.0, 1.0
+    else:
+        w_res = stats.wilcoxon(diff)
+        w_stat, w_p = float(w_res.statistic), float(w_res.pvalue)
+
+    return {
+        "n_folds": int(len(a)),
+        "mean_a": float(a.mean()),
+        "mean_b": float(b.mean()),
+        "mean_diff": float(diff.mean()),
+        "std_diff": float(diff.std(ddof=1)) if len(diff) > 1 else 0.0,
+        "t_stat": float(t_stat),
+        "t_pvalue": float(t_p),
+        "wilcoxon_stat": float(w_stat),
+        "wilcoxon_pvalue": float(w_p),
+    }
