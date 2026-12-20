@@ -243,3 +243,29 @@ def plot_confusion_matrix(
     )
     ax.grid(False)
     return ax
+
+
+
+def plot_sensitivity_curve(
+    ax: plt.Axes,
+    param_values: Sequence[float],
+    train_mean: Sequence[float],
+    val_mean: Sequence[float],
+    val_std: Sequence[float] | None = None,
+    xlabel: str = "Hyperparameter",
+    ylabel: str = "PR-AUC (Average Precision)",
+    title: str = "Parameter Sensitivity",
+) -> plt.Axes:
+    
+    x = np.arange(len(param_values))
+    val_arr = np.asarray(val_mean, dtype=float)
+    ax.plot(x, train_mean, marker="s", linestyle="--", color=GREY, linewidth=1.6, label="Train CV")
+    ax.plot(x, val_arr, marker="o", color=BLUE, linewidth=2.2, label="Validation CV")
+    if val_std is not None:
+        std_arr = np.asarray(val_std, dtype=float)
+        ax.fill_between(x, val_arr - std_arr, val_arr + std_arr, color=BLUE, alpha=0.16)
+
+    ax.set_xticks(x, [str(v) for v in param_values])
+    ax.set(xlabel=xlabel, ylabel=ylabel, title=title)
+    ax.legend(loc="best")
+    return ax
