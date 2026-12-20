@@ -207,3 +207,40 @@ def optimise_threshold(
     if mode == "top_k":
         metrics["target_top_k_frac"] = float(top_k_frac)
     return metrics
+
+def evaluate_calibration(
+    y_true: np.ndarray,
+    y_prob: np.ndarray,
+    n_bins: int = 10,
+    strategy: str = "quantile",
+) -> Dict[str, object]:
+   
+    y_true = np.asarray(y_true, dtype=int)
+    y_prob = np.clip(np.asarray(y_prob, dtype=float), 0.0, 1.0)
+
+    brier = float(brier_score_loss(y_true, y_prob))
+    prob_true, prob_pred = calibration_curve(
+        y_true, y_prob, n_bins=n_bins, strategy=strategy
+    )
+
+    # binary wight
+    if strategy == "quantile":
+        edges = np.quantile(y_prob, np.linspace(0.0, 1.0, n_bins + 1))
+        edges[0], edges[-1] = 0.0, 1.0
+    else:
+        edges = np.linspace(0.0, 1.0, n_bins + 1)
+
+    ece = 0.0
+    n = len(y_true)
+    for i in range(len(edges) - 1):
+        lo, hi = edges[i], edges[i + 1]
+        mask = (y_prob >= lo) & (y_prob <= hi if i == len(edges) - 2 else y_prob < hi)
+        if mask.any():
+            ece += (mask.sum() / n) * abs(float(y_true[mask].mean()) - float(y_prob[mask].mean()))
+
+    return {
+        "brier": brier,
+        "ece": float(ece),
+        "prob_true": prob_true,
+        "prob_pred": prob_pred,
+    }
