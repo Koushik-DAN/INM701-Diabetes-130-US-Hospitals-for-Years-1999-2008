@@ -55,7 +55,7 @@ def main() -> None:
     assert set(g_dev).isdisjoint(set(g_test)), " patient leakage!"
     assert len(ACTIVE_MED_COLS) == 11
 
-    # 2. Preprocessing pipeline check
+    # preprocessing pipeline check
     prep = clone(build_preprocessor(hidden_codes=hidden))
     X_dev_s = X_dev.iloc[:3000].reset_index(drop=True)
     y_dev_s = y_dev[:3000]
@@ -124,3 +124,8 @@ def main() -> None:
     print("preprocessing check done")
     print(f"  cohort: {data['cohort_summary']['cohort_rows']:,} rows | dev: {len(X_dev):,} | test: {len(X_test):,}")
     print(f"PR-AUC={res['summary']['pr_auc_mean']:.4f}, thres: F1={t_f1['threshold']:.3f}, Top20%={t_k['threshold']:.3f}, Cost5x={t_c['threshold']:.3f}")
+
+
+
+if __name__ == "__main__":
+    main()
