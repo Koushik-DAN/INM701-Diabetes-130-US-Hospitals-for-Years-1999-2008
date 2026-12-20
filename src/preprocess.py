@@ -383,3 +383,98 @@ def map_icd9_code(code: object) -> str:
     if 140 <= val <= 239:
         return "Neoplasms"
     return "Other"
+
+
+
+
+class ClinicalFeatureEngineer(BaseEstimator, TransformerMixin):
+
+    def __init__(
+        self,
+        hidden_codes: Dict[str, List[int]] | None = None,
+        use_icd9_grouping: bool = True,
+        use_engineered_aggregates: bool = True,
+        drop_high_missing_nominals: bool = False,
+        drop_near_constant_meds: bool = True,
+    ) -> None:
+        self.hidden_codes = hidden_codes
+        self.use_icd9_grouping = use_icd9_grouping
+        self.use_engineered_aggregates = use_engineered_aggregates
+        self.drop_high_missing_nominals = drop_high_missing_nominals
+        self.drop_near_constant_meds = drop_near_constant_meds
+
+    def fit(self, X: pd.DataFrame, y: np.ndarray | None = None) -> "ClinicalFeatureEngineer":
+        return self
+
+    def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        df = X.copy()
+        hidden_lookup = (
+            self.hidden_codes
+            if self.hidden_codes is not None
+            else DEFAULT_HIDDEN_NO_INFO_CODES
+        )
+
+        if self.use_engineered_aggregates:
+            df["total_prior_visits"] = (
+                df["number_outpatient"]
+                + df["number_emergency"]
+                + df["number_inpatient"]
+            )
+            df["inpatient_ratio"] = df["number_inpatient"] / (
+                df["total_prior_visits"] + 1.0
+            )
+            df["has_prior_inpatient"] = (df["number_inpatient"] > 0).astype(int)
+
+            present_meds = [c for c in MED_COLS if c in df.columns]
+            med_block = df[present_meds]
+            df["num_active_meds"] = (med_block != "No").sum(axis=1).astype(int)
+            df["num_med_changes"] = med_block.isin(["Up", "Down"]).sum(axis=1).astype(int)
+            df["num_med_up"] = (med_block == "Up").sum(axis=1).astype(int)
+            df["num_med_down"] = (med_block == "Down").sum(axis=1).astype(int)
+            df["a1c_measured"] = (
+                ~df["A1Cresult"].isin(["None", "Not_Tested"]) & df["A1Cresult"].notna()
+            ).astype(int)
+
+    #    clinical grouping
+        for diag_col in ("diag_1", "diag_2", "diag_3"):
+            if diag_col in df.columns:
+                if self.use_icd9_grouping:
+                    df[diag_col] = df[diag_col].map(map_icd9_code)
+                else:
+                    df[diag_col] = df[diag_col].fillna("Unknown").astype(str)
+
+        # unknown category
+        for col in CODE_COLS:
+            if col in df.columns:
+                bad_codes = set(hidden_lookup.get(col, []))
+                df[col] = df[col].map(
+                    lambda v: "Unknown"
+                    if (pd.isna(v) or (isinstance(v, (int, np.integer)) and int(v) in bad_codes))
+                    else str(int(v)) if isinstance(v, (int, np.integer)) else str(v)
+                )
+
+        # untested category labels
+        for nom_col in ("race", "gender", "payer_code", "medical_specialty"):
+            if nom_col in df.columns:
+                df[nom_col] = df[nom_col].fillna("Unknown").astype(str)
+
+        for lab_col in ("A1Cresult", "max_glu_serum"):
+            if lab_col in df.columns:
+                df[lab_col] = (
+                    df[lab_col]
+                    .fillna("Not_Tested")
+                    .replace({"None": "Not_Tested"})
+                    .astype(str)
+                )
+
+        # drop missing things
+        drop_cols = list(ID_COLS) + ["weight"] + list(CONSTANT_MED_COLS)
+        if self.drop_near_constant_meds:
+            drop_cols.extend(NEAR_CONSTANT_MED_COLS)
+        if self.drop_high_missing_nominals:
+            drop_cols.extend(["payer_code", "medical_specialty"])
+
+        existing_drops = [c for c in drop_cols if c in df.columns]
+        df = df.drop(columns=existing_drops)
+
+        return df
