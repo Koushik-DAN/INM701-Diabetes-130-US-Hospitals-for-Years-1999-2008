@@ -146,3 +146,11 @@ def fit_keras_mlp(
     history_dict = {k: [float(v) for v in vals] for k, vals in hist.history.items()}
     best_epoch = int(np.argmax(history_dict["val_pr_auc"]) + 1)
     return model, history_dict, float(fit_s), best_epoch
+
+
+
+def predict_keras_mlp(model: keras.Model, X: np.ndarray, batch_size: int = 1024) -> np.ndarray:
+   
+    X_f = np.asarray(X, dtype=np.float32)
+    probs = model.predict(X_f, batch_size=int(batch_size), verbose=0).ravel()
+    return np.clip(probs.astype(np.float64), 0.0, 1.0)
