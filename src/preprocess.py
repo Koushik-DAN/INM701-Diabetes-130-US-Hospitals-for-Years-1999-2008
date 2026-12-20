@@ -478,3 +478,7 @@ class ClinicalFeatureEngineer(BaseEstimator, TransformerMixin):
         df = df.drop(columns=existing_drops)
 
         return df
+
+
+def _safe_log1p(X: np.ndarray) -> np.ndarray:
+    return np.log1p(np.clip(np.asarray(X, dtype=float), 0.0, None))
