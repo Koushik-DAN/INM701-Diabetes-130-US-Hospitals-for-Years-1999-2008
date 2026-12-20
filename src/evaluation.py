@@ -25,3 +25,12 @@ from sklearn.model_selection import StratifiedGroupKFold
 def get_grouped_cv(n_splits: int = 5, random_state: int = 42) -> StratifiedGroupKFold:
    
     return StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
+
+def get_score_vector(estimator, X) -> Tuple[np.ndarray, bool]:
+    if hasattr(estimator, "predict_proba"):
+        return np.asarray(estimator.predict_proba(X)[:, 1], dtype=float), True
+    if hasattr(estimator, "decision_function"):
+        return np.asarray(estimator.decision_function(X), dtype=float), False
+    raise TypeError(
+        f"error"
+    )
