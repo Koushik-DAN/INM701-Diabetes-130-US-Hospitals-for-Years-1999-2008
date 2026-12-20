@@ -95,3 +95,7 @@ def save_fig(
     else:
         plt.close(fig)
     return out_path
+
+
+def _color_for(name: str, idx: int) -> str:
+    return MODEL_COLORS.get(name, PALETTE[idx % len(PALETTE)])
