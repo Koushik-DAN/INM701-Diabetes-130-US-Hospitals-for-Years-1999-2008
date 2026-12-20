@@ -353,3 +353,33 @@ def get_hidden_no_info_codes(id_map: Dict[str, Dict[int, str]]) -> Dict[str, Lis
         for col in CODE_COLS
     }
 
+def map_icd9_code(code: object) -> str:
+    if pd.isna(code):
+        return "Unknown"
+    s = str(code).strip()
+    if not s or s == "?":
+        return "Unknown"
+    if s.startswith(("V", "E", "v", "e")):
+        return "Other"
+    if s.startswith("250"):
+        return "Diabetes"
+    try:
+        val = float(s)
+    except ValueError:
+        return "Other"
+
+    if (390 <= val <= 459) or val == 785:
+        return "Circulatory"
+    if (460 <= val <= 519) or val == 786:
+        return "Respiratory"
+    if (520 <= val <= 579) or val == 787:
+        return "Digestive"
+    if 800 <= val <= 999:
+        return "Injury"
+    if 710 <= val <= 739:
+        return "Musculoskeletal"
+    if (580 <= val <= 629) or val == 788:
+        return "Genitourinary"
+    if 140 <= val <= 239:
+        return "Neoplasms"
+    return "Other"
