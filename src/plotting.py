@@ -169,3 +169,37 @@ def plot_roc_curves(
     )
     ax.legend(loc="lower right")
     return ax
+
+
+def plot_calibration_curves(
+    ax: plt.Axes,
+    y_true: np.ndarray,
+    model_probs: Mapping[str, np.ndarray],
+    n_bins: int = 10,
+    title: str = "Calibration Curve",
+) -> plt.Axes:
+   
+    y_true = np.asarray(y_true, dtype=int)
+    ax.plot([0, 1], [0, 1], color=LIGHT_GREY, linestyle="--", linewidth=1.3, label="Perfect calibration")
+
+    for idx, (name, probs) in enumerate(model_probs.items()):
+        cal = evaluate_calibration(y_true, probs, n_bins=n_bins, strategy="quantile")
+        ax.plot(
+            cal["prob_pred"],
+            cal["prob_true"],
+            marker="o",
+            markersize=4.5,
+            linewidth=1.8,
+            color=_color_for(name, idx),
+            label=f"{name} (Brier={cal['brier']:.3f}, ECE={cal['ece']:.3f})",
+        )
+
+    ax.set(
+        xlim=(0.0, 1.0),
+        ylim=(0.0, 1.0),
+        xlabel="Mean Predicted Probability",
+        ylabel="Fraction of <30 Readmissions",
+        title=title,
+    )
+    ax.legend(loc="upper left")
+    return ax
