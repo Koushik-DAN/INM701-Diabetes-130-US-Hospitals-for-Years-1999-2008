@@ -20,3 +20,13 @@ def enable_deterministic_tf() -> None:
     if not _DETERMINISM_ENABLED:
         tf.config.experimental.enable_op_determinism()
         _DETERMINISM_ENABLED = True
+
+def compute_balanced_class_weights(y: np.ndarray) -> Dict[int, float]:
+    y_int = np.asarray(y, dtype=int)
+    n = len(y_int)
+    n_pos = int((y_int == 1).sum())
+    n_neg = n - n_pos
+    if n_pos == 0 or n_neg == 0:
+        raise ValueError("both classes not present")
+    return {0: float(n / (2.0 * n_neg)), 1: float(n / (2.0 * n_pos))}
+
