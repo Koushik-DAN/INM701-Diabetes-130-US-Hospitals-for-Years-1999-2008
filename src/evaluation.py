@@ -155,3 +155,55 @@ def run_grouped_cv(
         "oof_scores": oof_scores,
         "is_probability": is_prob_flag,
     }
+
+
+def optimise_threshold(
+    y_true: np.ndarray,
+    y_prob: np.ndarray,
+    mode: str = "f1",
+    top_k_frac: float = 0.20,
+    fn_fp_cost_ratio: float = 5.0,
+) -> Dict[str, float]:
+    y_true = np.asarray(y_true, dtype=int)
+    y_prob = np.asarray(y_prob, dtype=float)
+    base_rate = float(y_true.mean())
+
+    if mode == "f1":
+        precisions, recalls, thresholds = precision_recall_curve(y_true, y_prob)
+      
+        p, r = precisions[:-1], recalls[:-1]
+        denom = p + r
+        f1s = np.divide(2.0 * p * r, denom, out=np.zeros_like(denom, dtype=float), where=denom > 0)
+        best_i = int(np.argmax(f1s))
+        best_t = float(thresholds[best_i])
+    elif mode == "top_k":
+        if not (0.0 < top_k_frac < 1.0):
+            raise ValueError(f"top_k_frac must be in (0, 1), got {top_k_frac}")
+        best_t = float(np.quantile(y_prob, 1.0 - top_k_frac))
+    elif mode == "cost_ratio":
+        grid = np.unique(np.quantile(y_prob, np.linspace(0.01, 0.99, 250)))
+        best_t, best_cost = 0.5, float("inf")
+        n = len(y_true)
+        for t in grid:
+            y_pred = (y_prob >= t).astype(int)
+            fp = int(((y_pred == 1) & (y_true == 0)).sum())
+            fn = int(((y_pred == 0) & (y_true == 1)).sum())
+            cost = (fn_fp_cost_ratio * fn + fp) / n
+            if cost < best_cost:
+                best_cost = cost
+                best_t = float(t)
+    else:
+        raise ValueError(f"Unknown: {mode}")
+
+    metrics = compute_metrics(y_true, y_prob, threshold=best_t, is_probability=True)
+    metrics["mode"] = mode
+    metrics["lift_over_base"] = float(metrics["precision"] / base_rate) if base_rate > 0 else float("nan")
+    if mode == "cost_ratio":
+        n = len(y_true)
+        metrics["mean_clinical_cost"] = float(
+            (fn_fp_cost_ratio * metrics["fn"] + metrics["fp"]) / n
+        )
+        metrics["fn_fp_cost_ratio"] = float(fn_fp_cost_ratio)
+    if mode == "top_k":
+        metrics["target_top_k_frac"] = float(top_k_frac)
+    return metrics
