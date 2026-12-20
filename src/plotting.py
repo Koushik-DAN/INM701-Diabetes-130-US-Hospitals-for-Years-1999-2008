@@ -319,3 +319,28 @@ def plot_degradation_curve(
     ax.set(xlabel=xlabel, ylabel=ylabel, title=title)
     ax.legend(loc="best")
     return ax
+
+
+
+def plot_horizontal_bars(
+    ax: plt.Axes,
+    labels: Sequence[str],
+    values: Sequence[float],
+    errors: Sequence[float] | None = None,
+    xlabel: str = "Score",
+    ylabel: str = "",
+    title: str = "",
+    color: str = BLUE,
+    ref_line: float | None = None,
+    ref_label: str | None = None,
+) -> plt.Axes:
+    y = np.arange(len(labels))
+    ax.barh(y, values, xerr=errors, height=0.62, color=color, ecolor=INK, capsize=3)
+    if ref_line is not None:
+        ax.axvline(ref_line, color=ORANGE, linestyle="--", linewidth=1.4, label=ref_label)
+        if ref_label:
+            ax.legend(loc="lower right")
+    ax.set_yticks(y, labels)
+    ax.set(xlabel=xlabel, ylabel=ylabel, title=title)
+    ax.grid(axis="y", visible=False)
+    return ax
