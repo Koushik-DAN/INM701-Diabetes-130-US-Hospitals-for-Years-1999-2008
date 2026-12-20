@@ -139,3 +139,33 @@ def plot_pr_curves(
     ax.legend(loc="upper right")
     return ax
 
+def plot_roc_curves(
+    ax: plt.Axes,
+    y_true: np.ndarray,
+    model_scores: Mapping[str, np.ndarray],
+    title: str = "ROC Curves",
+) -> plt.Axes:
+    
+    y_true = np.asarray(y_true, dtype=int)
+
+    for idx, (name, scores) in enumerate(model_scores.items()):
+        fpr, tpr, _ = roc_curve(y_true, scores)
+        auc = roc_auc_score(y_true, scores)
+        ax.plot(
+            fpr,
+            tpr,
+            linewidth=2.0,
+            color=_color_for(name, idx),
+            label=f"{name} (ROC-AUC = {auc:.3f})",
+        )
+
+    ax.plot([0, 1], [0, 1], color=LIGHT_GREY, linestyle="--", linewidth=1.3, label="Chance (0.500)")
+    ax.set(
+        xlim=(0.0, 1.0),
+        ylim=(0.0, 1.0),
+        xlabel="False Positive",
+        ylabel="True Positive Rate (Recall)",
+        title=title,
+    )
+    ax.legend(loc="lower right")
+    return ax
