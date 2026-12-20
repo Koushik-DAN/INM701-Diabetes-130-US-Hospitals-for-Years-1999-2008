@@ -20,3 +20,8 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 from sklearn.model_selection import StratifiedGroupKFold
+
+
+def get_grouped_cv(n_splits: int = 5, random_state: int = 42) -> StratifiedGroupKFold:
+   
+    return StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
