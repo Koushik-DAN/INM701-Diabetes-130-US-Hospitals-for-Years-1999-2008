@@ -481,4 +481,40 @@ class ClinicalFeatureEngineer(BaseEstimator, TransformerMixin):
 
 
 def _safe_log1p(X: np.ndarray) -> np.ndarray:
+
     return np.log1p(np.clip(np.asarray(X, dtype=float), 0.0, None))
+
+
+
+class RareCategoryPooler(BaseEstimator, TransformerMixin):
+    
+    def __init__(
+        self,
+        cols: Tuple[str, ...] = DEFAULT_POOL_COLS,
+        min_freq: float = 0.01,
+        other_label: str = "Other",
+        preserve_labels: Tuple[str, ...] = ("Unknown", "Not_Tested"),
+    ) -> None:
+        self.cols = cols
+        self.min_freq = min_freq
+        self.other_label = other_label
+        self.preserve_labels = preserve_labels
+
+    def fit(self, X: pd.DataFrame, y: np.ndarray | None = None) -> "RareCategoryPooler":
+        self.frequent_levels_: Dict[str, set] = {}
+        preserve = set(self.preserve_labels)
+        for col in self.cols:
+            if col in X.columns:
+                freqs = X[col].astype(str).value_counts(normalize=True)
+                keep = set(freqs[freqs >= self.min_freq].index)
+                self.frequent_levels_[col] = keep | preserve
+        return self
+
+    def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        df = X.copy()
+        for col, keep in self.frequent_levels_.items():
+            if col in df.columns:
+                s = df[col].astype(str)
+                df[col] = s.where(s.isin(keep), self.other_label)
+        return df
+
