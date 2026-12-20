@@ -75,3 +75,74 @@ def build_keras_mlp(
         ],
     )
     return model
+
+
+
+def fit_keras_mlp(
+    X_tr: np.ndarray,
+    y_tr: np.ndarray,
+    X_val: np.ndarray,
+    y_val: np.ndarray,
+    hidden_units: Sequence[int] = (128, 64),
+    dropout: float = 0.3,
+    l2_reg: float = 1e-4,
+    learning_rate: float = 1e-3,
+    use_batchnorm: bool = True,
+    use_class_weight: bool = False,
+    seed: int = 42,
+    max_epochs: int = 45,
+    batch_size: int = 256,
+    patience: int = 6,
+    verbose: int = 0,
+) -> Tuple[keras.Model, Dict[str, list], float, int]:
+    
+    X_tr_f = np.asarray(X_tr, dtype=np.float32)
+    y_tr_f = np.asarray(y_tr, dtype=np.float32)
+    X_val_f = np.asarray(X_val, dtype=np.float32)
+    y_val_f = np.asarray(y_val, dtype=np.float32)
+
+    model = build_keras_mlp(
+        input_dim=X_tr_f.shape[1],
+        hidden_units=hidden_units,
+        dropout=dropout,
+        l2_reg=l2_reg,
+        learning_rate=learning_rate,
+        use_batchnorm=use_batchnorm,
+        seed=seed,
+    )
+
+    class_weight = compute_balanced_class_weights(y_tr_f) if use_class_weight else None
+    callbacks = [
+        keras.callbacks.EarlyStopping(
+            monitor="val_pr_auc",
+            mode="max",
+            patience=int(patience),
+            restore_best_weights=True,
+        ),
+        keras.callbacks.ReduceLROnPlateau(
+            monitor="val_pr_auc",
+            mode="max",
+            factor=0.5,
+            patience=max(2, int(patience) // 2),
+            min_lr=1e-5,
+            verbose=0,
+        ),
+    ]
+
+    t0 = time.perf_counter()
+    hist = model.fit(
+        X_tr_f,
+        y_tr_f,
+        validation_data=(X_val_f, y_val_f),
+        epochs=int(max_epochs),
+        batch_size=int(batch_size),
+        class_weight=class_weight,
+        callbacks=callbacks,
+        shuffle=True,
+        verbose=verbose,
+    )
+    fit_s = time.perf_counter() - t0
+
+    history_dict = {k: [float(v) for v in vals] for k, vals in hist.history.items()}
+    best_epoch = int(np.argmax(history_dict["val_pr_auc"]) + 1)
+    return model, history_dict, float(fit_s), best_epoch
