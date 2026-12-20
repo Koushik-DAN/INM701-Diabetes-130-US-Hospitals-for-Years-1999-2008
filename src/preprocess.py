@@ -312,3 +312,32 @@ def create_or_load_split(
     )
 
     return dev_idx, test_idx, meta
+
+
+def load_dev_test_data(
+    data_dir: Path | str | None = None,
+    split_path: Path | str | None = None,
+    random_state: int = 42,
+) -> Dict[str, object]:
+    
+    raw_df, id_map = load_raw_data(data_dir=data_dir)
+    cohort, cohort_summary = filter_cohort(raw_df, id_map)
+    dev_idx, test_idx, split_meta = create_or_load_split(
+        cohort, split_path=split_path, random_state=random_state
+    )
+
+    feature_cols = [c for c in cohort.columns if c not in ("readmitted", TARGET_COL)]
+    dev_df = cohort.iloc[dev_idx].reset_index(drop=True)
+    test_df = cohort.iloc[test_idx].reset_index(drop=True)
+
+    return {
+        "X_dev": dev_df[feature_cols].copy(),
+        "y_dev": dev_df[TARGET_COL].to_numpy(dtype=int),
+        "groups_dev": dev_df[GROUP_COL].to_numpy(),
+        "X_test": test_df[feature_cols].copy(),
+        "y_test": test_df[TARGET_COL].to_numpy(dtype=int),
+        "groups_test": test_df[GROUP_COL].to_numpy(),
+        "id_map": id_map,
+        "cohort_summary": cohort_summary,
+        "split_meta": split_meta,
+    }
