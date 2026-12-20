@@ -269,3 +269,30 @@ def plot_sensitivity_curve(
     ax.set(xlabel=xlabel, ylabel=ylabel, title=title)
     ax.legend(loc="best")
     return ax
+
+
+
+def plot_keras_learning_curves(
+    axes: Sequence[plt.Axes],
+    history: Mapping[str, Sequence[float]],
+    title_prefix: str = "",
+) -> None:
+   
+    epochs = np.arange(1, len(history["loss"]) + 1)
+    prefix = f"{title_prefix} — " if title_prefix else ""
+
+    # cross entropy loss
+    axes[0].plot(epochs, history["loss"], color=BLUE, linewidth=2.0, label="Train loss")
+    if "val_loss" in history:
+        axes[0].plot(epochs, history["val_loss"], color=ORANGE, linewidth=2.0, label="Validation loss")
+    axes[0].set(xlabel="Epoch", ylabel="Cross Entropy Loss", title=f"{prefix}Training vs Validation Loss")
+    axes[0].legend(loc="upper right")
+
+    # pr-auc
+    pr_key = "pr_auc" if "pr_auc" in history else next(k for k in history if "pr" in k and not k.startswith("val_"))
+    val_pr_key = f"val_{pr_key}"
+    axes[1].plot(epochs, history[pr_key], color=BLUE, linewidth=2.0, label="Train PR-AUC")
+    if val_pr_key in history:
+        axes[1].plot(epochs, history[val_pr_key], color=ORANGE, linewidth=2.0, label="Validation PR-AUC")
+    axes[1].set(xlabel="Epoch", ylabel="PR-AUC", title=f"{prefix}Training vs Validation PR-AUC")
+    axes[1].legend(loc="lower right")
