@@ -242,3 +242,73 @@ def filter_cohort(
     }
     return cohort, summary
 
+
+def create_or_load_split(
+    cohort: pd.DataFrame,
+    split_path: Path | str | None = None,
+    random_state: int = 42,
+    n_splits: int = 5,
+) -> Tuple[np.ndarray, np.ndarray, Dict[str, object]]:
+    path = (
+        Path(split_path)
+        if split_path is not None
+        else find_repo_root() / "results" / "split_indices.json"
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    if path.exists():
+        with open(path, "r", encoding="utf-8") as f:
+            payload = json.load(f)
+        dev_idx = np.asarray(payload["dev_indices"], dtype=int)
+        test_idx = np.asarray(payload["test_indices"], dtype=int)
+        meta = payload["metadata"]
+        assert meta["cohort_rows"] == len(cohort), (
+            f"Saved split expects {meta['cohort_rows']} rows, got {len(cohort)}"
+        )
+    else:
+        sgkf = StratifiedGroupKFold(
+            n_splits=n_splits, shuffle=True, random_state=random_state
+        )
+        dev_idx, test_idx = next(
+            sgkf.split(cohort, cohort[TARGET_COL], groups=cohort[GROUP_COL])
+        )
+        dev_idx = np.sort(dev_idx)
+        test_idx = np.sort(test_idx)
+
+        dev_patients = set(cohort.iloc[dev_idx][GROUP_COL].unique())
+        test_patients = set(cohort.iloc[test_idx][GROUP_COL].unique())
+        assert dev_patients.isdisjoint(test_patients), (
+            "has leakage"
+        )
+
+        meta = {
+            "method": f"StratifiedGroupKFold(n_splits={n_splits}, fold=0 as test)",
+            "random_state": int(random_state),
+            "cohort_rows": int(len(cohort)),
+            "dev_rows": int(len(dev_idx)),
+            "test_rows": int(len(test_idx)),
+            "dev_fraction": float(len(dev_idx) / len(cohort)),
+            "test_fraction": float(len(test_idx) / len(cohort)),
+            "dev_unique_patients": int(len(dev_patients)),
+            "test_unique_patients": int(len(test_patients)),
+            "dev_positive_rate": float(cohort.iloc[dev_idx][TARGET_COL].mean()),
+            "test_positive_rate": float(cohort.iloc[test_idx][TARGET_COL].mean()),
+        }
+        payload = {
+            "metadata": meta,
+            "dev_indices": dev_idx.tolist(),
+            "test_indices": test_idx.tolist(),
+        }
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(payload, f, indent=2)
+
+    #  reverify 0 overlap 
+    assert len(dev_idx) + len(test_idx) == len(cohort), "split not cover all rows"
+    assert len(np.intersect1d(dev_idx, test_idx)) == 0, "Overlapping row"
+    dev_patients = set(cohort.iloc[dev_idx][GROUP_COL].unique())
+    test_patients = set(cohort.iloc[test_idx][GROUP_COL].unique())
+    assert dev_patients.isdisjoint(test_patients), (
+        "leakage detect"
+    )
+
+    return dev_idx, test_idx, meta
