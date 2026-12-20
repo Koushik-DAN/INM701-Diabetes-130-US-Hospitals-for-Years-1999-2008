@@ -39,3 +39,35 @@ MODEL_COLORS: Dict[str, str] = {
     "Linear SVM": TEAL,
     "Decision Tree": PURPLE,
 }
+
+
+def apply_style(report_mode: bool = False) -> None:
+   
+    plt.rcParams.update(
+        {
+            "figure.dpi": 110,
+            "savefig.dpi": 300 if report_mode else 200,
+            "savefig.bbox": "tight",
+            "font.family": "sans-serif",
+            "font.sans-serif": ["Arial", "DejaVu Sans"],
+            "font.size": 10,
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "axes.edgecolor": LIGHT_GREY,
+            "axes.labelcolor": GREY,
+            "axes.labelsize": 10,
+            "xtick.color": GREY,
+            "ytick.color": GREY,
+            "xtick.labelsize": 9,
+            "ytick.labelsize": 9,
+            "text.color": INK,
+            "axes.grid": True,
+            "axes.axisbelow": True,
+            "grid.color": "#e7e7e7",
+            "grid.linewidth": 0.7,
+            "axes.titlesize": 11,
+            "axes.titlelocation": "left",
+            "legend.frameon": False,
+            "legend.fontsize": 9,
+        }
+    )
