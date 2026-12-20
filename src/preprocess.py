@@ -341,3 +341,15 @@ def load_dev_test_data(
         "cohort_summary": cohort_summary,
         "split_meta": split_meta,
     }
+
+
+def get_hidden_no_info_codes(id_map: Dict[str, Dict[int, str]]) -> Dict[str, List[int]]:
+    return {
+        col: sorted(
+            code
+            for code, desc in id_map[col].items()
+            if desc.strip().lower() in HIDDEN_MISSING_LABELS
+        )
+        for col in CODE_COLS
+    }
+
