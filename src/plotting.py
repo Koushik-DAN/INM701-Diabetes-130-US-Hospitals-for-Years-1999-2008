@@ -203,3 +203,43 @@ def plot_calibration_curves(
     )
     ax.legend(loc="upper left")
     return ax
+
+
+def plot_confusion_matrix(
+    ax: plt.Axes,
+    y_true: np.ndarray,
+    y_prob: np.ndarray,
+    threshold: float,
+    title: str = "Confusion Matrix",
+    class_labels: Tuple[str, str] = ("Not <30 (0)", "Readmitted <30 (1)"),
+) -> plt.Axes:
+
+    y_pred = (np.asarray(y_prob) >= threshold).astype(int)
+    cm = confusion_matrix(y_true, y_pred, labels=[0, 1])
+    row_sums = cm.sum(axis=1, keepdims=True)
+    cm_pct = np.divide(cm, row_sums, out=np.zeros_like(cm, dtype=float), where=row_sums > 0)
+
+    ax.imshow(cm_pct, cmap="Blues", vmin=0.0, vmax=1.0)
+    for i in range(2):
+        for j in range(2):
+            text_color = "white" if cm_pct[i, j] > 0.55 else INK
+            ax.text(
+                j,
+                i,
+                f"{cm[i, j]:,}\n({100.0 * cm_pct[i, j]:.1f}%)",
+                ha="center",
+                va="center",
+                color=text_color,
+                fontsize=9.5,
+                fontweight="bold",
+            )
+
+    ax.set_xticks([0, 1], class_labels)
+    ax.set_yticks([0, 1], class_labels)
+    ax.set(
+        xlabel=f"Predicted (threshold = {threshold:.3f})",
+        ylabel="True Label",
+        title=title,
+    )
+    ax.grid(False)
+    return ax
