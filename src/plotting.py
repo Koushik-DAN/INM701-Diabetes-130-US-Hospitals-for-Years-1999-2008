@@ -296,3 +296,26 @@ def plot_keras_learning_curves(
         axes[1].plot(epochs, history[val_pr_key], color=ORANGE, linewidth=2.0, label="Validation PR-AUC")
     axes[1].set(xlabel="Epoch", ylabel="PR-AUC", title=f"{prefix}Training vs Validation PR-AUC")
     axes[1].legend(loc="lower right")
+
+
+def plot_degradation_curve(
+    ax: plt.Axes,
+    x_vals: Sequence[float],
+    model_curves: Mapping[str, Tuple[Sequence[float], Sequence[float] | None]],
+    xlabel: str,
+    ylabel: str = "PR-AUC",
+    title: str = "Robustness Curve",
+) -> plt.Axes:
+    
+    x = np.asarray(x_vals, dtype=float)
+    for idx, (name, (means, stds)) in enumerate(model_curves.items()):
+        m = np.asarray(means, dtype=float)
+        color = _color_for(name, idx)
+        ax.plot(x, m, marker="o", linewidth=2.0, color=color, label=name)
+        if stds is not None:
+            s = np.asarray(stds, dtype=float)
+            ax.fill_between(x, m - s, m + s, color=color, alpha=0.14)
+
+    ax.set(xlabel=xlabel, ylabel=ylabel, title=title)
+    ax.legend(loc="best")
+    return ax
