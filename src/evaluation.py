@@ -276,3 +276,47 @@ def paired_fold_test(
         "wilcoxon_stat": float(w_stat),
         "wilcoxon_pvalue": float(w_p),
     }
+
+
+def bootstrap_metric_ci(
+    y_true: np.ndarray,
+    y_score: np.ndarray,
+    metric_fn: Callable[[np.ndarray, np.ndarray], float] = average_precision_score,
+    groups: np.ndarray | None = None,
+    n_boot: int = 1000,
+    ci: float = 0.95,
+    random_state: int = 42,
+) -> Dict[str, float]:
+   
+    y_true = np.asarray(y_true, dtype=int)
+    y_score = np.asarray(y_score, dtype=float)
+    rng = np.random.default_rng(random_state)
+    point = float(metric_fn(y_true, y_score))
+
+    boot_vals = np.empty(n_boot, dtype=float)
+    if groups is None:
+        n = len(y_true)
+        for b in range(n_boot):
+            idx = rng.integers(0, n, size=n)
+            boot_vals[b] = metric_fn(y_true[idx], y_score[idx])
+    else:
+        groups_arr = np.asarray(groups)
+        unique_g, inv = np.unique(groups_arr, return_inverse=True)
+        order = np.argsort(inv)
+        counts = np.bincount(inv)
+        starts = np.cumsum(np.r_[0, counts[:-1]])
+        clusters = [order[s : s + c] for s, c in zip(starts, counts)]
+        n_g = len(unique_g)
+        for b in range(n_boot):
+            sampled_g = rng.integers(0, n_g, size=n_g)
+            idx = np.concatenate([clusters[g] for g in sampled_g])
+            boot_vals[b] = metric_fn(y_true[idx], y_score[idx])
+
+    alpha = (1.0 - ci) / 2.0
+    lo, hi = np.quantile(boot_vals, [alpha, 1.0 - alpha])
+    return {
+        "point": point,
+        "ci_low": float(lo),
+        "ci_high": float(hi),
+        "boot_std": float(boot_vals.std(ddof=1)),
+    }
