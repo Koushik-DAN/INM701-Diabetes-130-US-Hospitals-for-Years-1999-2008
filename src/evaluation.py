@@ -320,3 +320,41 @@ def bootstrap_metric_ci(
         "ci_high": float(hi),
         "boot_std": float(boot_vals.std(ddof=1)),
     }
+
+
+def subgroup_error_table(
+    subgroup_series: pd.Series,
+    y_true: np.ndarray,
+    y_prob: np.ndarray,
+    threshold: float,
+    min_n: int = 20,
+) -> pd.DataFrame:
+    y_true = np.asarray(y_true, dtype=int)
+    y_prob = np.asarray(y_prob, dtype=float)
+    s = pd.Series(subgroup_series).reset_index(drop=True)
+
+    rows: List[Dict[str, object]] = []
+    for level, idxs in s.groupby(s, observed=True).groups.items():
+        idx = np.asarray(idxs, dtype=int)
+        if len(idx) < min_n:
+            continue
+        yt, yp = y_true[idx], y_prob[idx]
+        m = compute_metrics(yt, yp, threshold=threshold, is_probability=True)
+        fn_rate = float(m["fn"] / (m["fn"] + m["tp"])) if (m["fn"] + m["tp"]) > 0 else float("nan")
+        fp_rate = float(m["fp"] / (m["fp"] + m["tn"])) if (m["fp"] + m["tn"]) > 0 else float("nan")
+        rows.append(
+            {
+                "subgroup": level,
+                "n": int(len(idx)),
+                "prevalence": float(yt.mean()),
+                "pr_auc": m["pr_auc"],
+                "roc_auc": m["roc_auc"],
+                "recall": m["recall"],
+                "precision": m["precision"],
+                "f1": m["f1"],
+                "fn_rate": fn_rate,
+                "fp_rate": fp_rate,
+                "brier": m["brier"],
+            }
+        )
+    return pd.DataFrame(rows).sort_values("n", ascending=False).reset_index(drop=True)
