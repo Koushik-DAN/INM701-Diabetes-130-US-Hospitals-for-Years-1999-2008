@@ -1,0 +1,51 @@
+column,type,missing_pct,n_unique,planned_action
+encounter_id,identifier,0.0,101766,drop (row identifier)
+patient_nbr,identifier,0.0,71518,keep only as group key for patient-grouped split
+race,nominal,2.23,5,missing -> 'Unknown' category
+gender,nominal,0.0,3,3 'Unknown/Invalid' rows -> 'Unknown'
+age,ordinal (bracket / test level),0.0,10,one-hot encode
+weight,ordinal (bracket / test level),96.86,9,drop (~97% missing)
+admission_type_id,nominal,0.0,8,"treat as category, NULL/Not Mapped codes -> 'Unknown'"
+discharge_disposition_id,nominal,0.0,26,"treat as category, remove expired/hospice rows"
+admission_source_id,nominal,0.0,17,"treat as category, NULL/Not Mapped codes -> 'Unknown'"
+time_in_hospital,discrete count (numeric),0.0,14,"median impute (none missing), log1p + scale for linear/NN models"
+payer_code,nominal,39.56,17,missing -> 'Unknown' category (ablation: drop)
+medical_specialty,nominal,49.08,72,"missing -> 'Unknown' category, pool rare levels (ablation: drop)"
+num_lab_procedures,discrete count (numeric),0.0,118,"median impute (none missing), log1p + scale for linear/NN models"
+num_procedures,discrete count (numeric),0.0,7,"median impute (none missing), log1p + scale for linear/NN models"
+num_medications,discrete count (numeric),0.0,75,"median impute (none missing), log1p + scale for linear/NN models"
+number_outpatient,discrete count (numeric),0.0,39,"median impute (none missing), log1p + scale for linear/NN models"
+number_emergency,discrete count (numeric),0.0,33,"median impute (none missing), log1p + scale for linear/NN models"
+number_inpatient,discrete count (numeric),0.0,21,"median impute (none missing), log1p + scale for linear/NN models"
+diag_1,nominal,0.02,716,"map ICD-9 codes to 9 groups, missing -> 'Unknown'"
+diag_2,nominal,0.35,748,"map ICD-9 codes to 9 groups, missing -> 'Unknown'"
+diag_3,nominal,1.4,789,"map ICD-9 codes to 9 groups, missing -> 'Unknown'"
+number_diagnoses,discrete count (numeric),0.0,16,"median impute (none missing), log1p + scale for linear/NN models"
+max_glu_serum,ordinal (bracket / test level),0.0,4,'None' = not tested -> 'Not_Tested' category
+A1Cresult,ordinal (bracket / test level),0.0,4,'None' = not tested -> 'Not_Tested' category
+metformin,ordinal (No/Down/Steady/Up),0.0,4,one-hot (No/Down/Steady/Up)
+repaglinide,ordinal (No/Down/Steady/Up),0.0,4,one-hot (No/Down/Steady/Up)
+nateglinide,ordinal (No/Down/Steady/Up),0.0,4,one-hot (No/Down/Steady/Up)
+chlorpropamide,ordinal (No/Down/Steady/Up),0.0,4,"drop (near-constant, >99.9% 'No')"
+glimepiride,ordinal (No/Down/Steady/Up),0.0,4,one-hot (No/Down/Steady/Up)
+acetohexamide,ordinal (No/Down/Steady/Up),0.0,2,"drop (near-constant, >99.9% 'No')"
+glipizide,ordinal (No/Down/Steady/Up),0.0,4,one-hot (No/Down/Steady/Up)
+glyburide,ordinal (No/Down/Steady/Up),0.0,4,one-hot (No/Down/Steady/Up)
+tolbutamide,ordinal (No/Down/Steady/Up),0.0,2,"drop (near-constant, >99.9% 'No')"
+pioglitazone,ordinal (No/Down/Steady/Up),0.0,4,one-hot (No/Down/Steady/Up)
+rosiglitazone,ordinal (No/Down/Steady/Up),0.0,4,one-hot (No/Down/Steady/Up)
+acarbose,ordinal (No/Down/Steady/Up),0.0,4,one-hot (No/Down/Steady/Up)
+miglitol,ordinal (No/Down/Steady/Up),0.0,4,"drop (near-constant, >99.9% 'No')"
+troglitazone,ordinal (No/Down/Steady/Up),0.0,2,"drop (near-constant, >99.9% 'No')"
+tolazamide,ordinal (No/Down/Steady/Up),0.0,3,"drop (near-constant, >99.9% 'No')"
+examide,ordinal (No/Down/Steady/Up),0.0,1,drop (constant)
+citoglipton,ordinal (No/Down/Steady/Up),0.0,1,drop (constant)
+insulin,ordinal (No/Down/Steady/Up),0.0,4,one-hot (No/Down/Steady/Up)
+glyburide-metformin,ordinal (No/Down/Steady/Up),0.0,4,one-hot (No/Down/Steady/Up)
+glipizide-metformin,ordinal (No/Down/Steady/Up),0.0,2,"drop (near-constant, >99.9% 'No')"
+glimepiride-pioglitazone,ordinal (No/Down/Steady/Up),0.0,2,"drop (near-constant, >99.9% 'No')"
+metformin-rosiglitazone,ordinal (No/Down/Steady/Up),0.0,2,"drop (near-constant, >99.9% 'No')"
+metformin-pioglitazone,ordinal (No/Down/Steady/Up),0.0,2,"drop (near-constant, >99.9% 'No')"
+change,nominal,0.0,2,one-hot encode
+diabetesMed,nominal,0.0,2,one-hot encode
+readmitted,target (3 classes),0.0,3,"target: <30 -> 1, else 0"
