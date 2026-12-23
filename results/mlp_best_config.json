@@ -1,25 +1,50 @@
 {
-  "id": "E2_128_reg",
+  "id": "D2_no_bn",
   "params": {
     "hidden_units": [
       128,
       64
     ],
-    "dropout": 0.4,
-    "l2_reg": 0.001,
-    "learning_rate": 0.0003,
-    "use_batchnorm": true,
+    "dropout": 0.3,
+    "l2_reg": 0.0001,
+    "learning_rate": 0.001,
+    "use_batchnorm": false,
     "use_class_weight": false,
     "batch_size": 256,
     "max_epochs": 45,
     "patience": 6
   },
   "inner_val_metrics": {
-    "val_pr_auc": 0.229158761468087,
-    "val_roc_auc": 0.6723921565392561,
-    "val_brier": 0.10019406023316915,
-    "val_ece": 0.019789766270814864,
-    "best_epoch": 31,
-    "n_params": 29633
+    "val_pr_auc": 0.22912634096871537,
+    "val_roc_auc": 0.672239996519084,
+    "val_brier": 0.099609619933119,
+    "val_ece": 0.011358013379841443,
+    "best_epoch": 8,
+    "n_params": 29057
+  },
+  "5fold_cv_metrics": {
+    "val_pr_auc_mean": 0.21686138541577024,
+    "val_pr_auc_std": 0.011197802401898356,
+    "val_roc_auc_mean": 0.6654593890159907,
+    "val_roc_auc_std": 0.008643815302879894,
+    "val_brier_mean": 0.0973377462799013,
+    "val_brier_std": 0.0021671418966488017,
+    "mean_best_epoch": 9.0
+  },
+  "top2_comparison": {
+    "E2_128_reg": {
+      "use_batchnorm": true,
+      "pr_auc_mean": 0.21139444088668347,
+      "pr_auc_std": 0.013454606565057758,
+      "roc_auc_mean": 0.6627591546745824,
+      "brier_mean": 0.09877355917789936
+    },
+    "D2_no_bn": {
+      "use_batchnorm": false,
+      "pr_auc_mean": 0.21686138541577024,
+      "pr_auc_std": 0.011197802401898356,
+      "roc_auc_mean": 0.6654593890159907,
+      "brier_mean": 0.0973377462799013
+    }
   }
 }
