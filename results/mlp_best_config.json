@@ -1,0 +1,25 @@
+{
+  "id": "E2_128_reg",
+  "params": {
+    "hidden_units": [
+      128,
+      64
+    ],
+    "dropout": 0.4,
+    "l2_reg": 0.001,
+    "learning_rate": 0.0003,
+    "use_batchnorm": true,
+    "use_class_weight": false,
+    "batch_size": 256,
+    "max_epochs": 45,
+    "patience": 6
+  },
+  "inner_val_metrics": {
+    "val_pr_auc": 0.229158761468087,
+    "val_roc_auc": 0.6723921565392561,
+    "val_brier": 0.10019406023316915,
+    "val_ece": 0.019789766270814864,
+    "best_epoch": 31,
+    "n_params": 29633
+  }
+}
