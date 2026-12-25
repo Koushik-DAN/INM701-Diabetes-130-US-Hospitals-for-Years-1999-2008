@@ -1,0 +1,152 @@
+{
+  "metadata": {
+    "source": "5 fold patient OOF predictions on test",
+    "dev_rows": 79625,
+    "dev_unique_patients": 55952,
+    "dev_base_rate": 0.11461224489795918,
+    "hrrp_fn_fp_cost_ratio": 5.0
+  },
+  "models": {
+    "Logistic Regression": {
+      "default_0.5": {
+        "threshold": 0.5,
+        "oof_flagged_rate": 0.0015070643642072213,
+        "oof_recall": 0.005917159763313609,
+        "oof_precision": 0.45,
+        "oof_f1": 0.011680726800778715,
+        "oof_lift_over_base": 3.9262820512820515,
+        "oof_mean_cost_5x": 0.5704992150706436
+      },
+      "f1_optimal": {
+        "threshold": 0.1354125852233838,
+        "oof_flagged_rate": 0.2462291993720565,
+        "oof_recall": 0.43973263204032437,
+        "oof_precision": 0.20468224013057226,
+        "oof_f1": 0.27934010858972574,
+        "oof_lift_over_base": 1.7858671236463748,
+        "oof_mean_cost_5x": 0.5168979591836734
+      },
+      "top_15_triage": {
+        "threshold": 0.1700604261478099,
+        "oof_flagged_rate": 0.15000313971742543,
+        "oof_recall": 0.30561034407188253,
+        "oof_precision": 0.2335063630274615,
+        "oof_f1": 0.26473659231134317,
+        "oof_lift_over_base": 2.0373596489219397,
+        "oof_mean_cost_5x": 0.5129042386185243
+      },
+      "top_20_triage": {
+        "threshold": 0.1494407584659295,
+        "oof_flagged_rate": 0.2,
+        "oof_recall": 0.3769449923296077,
+        "oof_precision": 0.21601255886970172,
+        "oof_f1": 0.2746397349407209,
+        "oof_lift_over_base": 1.8847249616480386,
+        "oof_mean_cost_5x": 0.5138461538461538
+      },
+      "cost_5x_hrrp": {
+        "threshold": 0.16227133421365458,
+        "oof_flagged_rate": 0.1674348508634223,
+        "oof_recall": 0.33179925487617795,
+        "oof_precision": 0.22712271227122713,
+        "oof_f1": 0.26965891887078103,
+        "oof_lift_over_base": 1.981661841397815,
+        "oof_mean_cost_5x": 0.5123265306122449
+      }
+    },
+    "Random Forest": {
+      "default_0.5": {
+        "threshold": 0.5,
+        "oof_flagged_rate": 0.0016577708006279435,
+        "oof_recall": 0.008656585579662503,
+        "oof_precision": 0.5984848484848485,
+        "oof_f1": 0.017066321019658673,
+        "oof_lift_over_base": 5.2218229301562635,
+        "oof_mean_cost_5x": 0.5687660910518053
+      },
+      "f1_optimal": {
+        "threshold": 0.1379624850108839,
+        "oof_flagged_rate": 0.25799686028257457,
+        "oof_recall": 0.4624150777996932,
+        "oof_precision": 0.20542277174706713,
+        "oof_f1": 0.2844720078196097,
+        "oof_lift_over_base": 1.7923283147447098,
+        "oof_mean_cost_5x": 0.5130675039246467
+      },
+      "top_15_triage": {
+        "threshold": 0.17141882929216695,
+        "oof_flagged_rate": 0.15000313971742543,
+        "oof_recall": 0.3071444225290379,
+        "oof_precision": 0.23467849966510382,
+        "oof_f1": 0.2660654959658282,
+        "oof_lift_over_base": 2.0475866245708847,
+        "oof_mean_cost_5x": 0.5118492935635793
+      },
+      "top_20_triage": {
+        "threshold": 0.1531748466887178,
+        "oof_flagged_rate": 0.2,
+        "oof_recall": 0.381108919570458,
+        "oof_precision": 0.2183987441130298,
+        "oof_f1": 0.2776735459662289,
+        "oof_lift_over_base": 1.90554459785229,
+        "oof_mean_cost_5x": 0.5109827315541601
+      },
+      "cost_5x_hrrp": {
+        "threshold": 0.16169342776322881,
+        "oof_flagged_rate": 0.17530926216640502,
+        "oof_recall": 0.3469208853824238,
+        "oof_precision": 0.22680707787090765,
+        "oof_f1": 0.2742906649339398,
+        "oof_lift_over_base": 1.978907908773945,
+        "oof_mean_cost_5x": 0.5098021978021978
+      }
+    },
+    "Keras MLP": {
+      "default_0.5": {
+        "threshold": 0.5,
+        "oof_flagged_rate": 0.001142857142857143,
+        "oof_recall": 0.005698005698005698,
+        "oof_precision": 0.5714285714285714,
+        "oof_f1": 0.011283497884344146,
+        "oof_lift_over_base": 4.985754985754985,
+        "oof_mean_cost_5x": 0.5702857142857143
+      },
+      "f1_optimal": {
+        "threshold": 0.1584063023328781,
+        "oof_flagged_rate": 0.22824489795918368,
+        "oof_recall": 0.4192417269340346,
+        "oof_precision": 0.21052052382524486,
+        "oof_f1": 0.2802930402930403,
+        "oof_lift_over_base": 1.8368065647145653,
+        "oof_mean_cost_5x": 0.5130047095761382
+      },
+      "top_15_triage": {
+        "threshold": 0.18566970527172086,
+        "oof_flagged_rate": 0.15000313971742543,
+        "oof_recall": 0.30626780626780625,
+        "oof_precision": 0.23400870730073678,
+        "oof_f1": 0.2653061224489796,
+        "oof_lift_over_base": 2.0417426384857733,
+        "oof_mean_cost_5x": 0.5124521193092622
+      },
+      "top_20_triage": {
+        "threshold": 0.1672051101922989,
+        "oof_flagged_rate": 0.2,
+        "oof_recall": 0.3789173789173789,
+        "oof_precision": 0.21714285714285714,
+        "oof_f1": 0.2760768033212247,
+        "oof_lift_over_base": 1.8945868945868947,
+        "oof_mean_cost_5x": 0.5124897959183673
+      },
+      "cost_5x_hrrp": {
+        "threshold": 0.18035968083215057,
+        "oof_flagged_rate": 0.1635039246467818,
+        "oof_recall": 0.3271970195047118,
+        "oof_precision": 0.22935709347876182,
+        "oof_f1": 0.26967712801986904,
+        "oof_lift_over_base": 2.001156976577516,
+        "oof_mean_cost_5x": 0.5115604395604395
+      }
+    }
+  }
+}
