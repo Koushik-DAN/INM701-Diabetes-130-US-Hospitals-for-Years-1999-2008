@@ -17,7 +17,7 @@
     "balanced_acc_mean": 0.5024945888757786,
     "brier_mean": 0.09753808754930336,
     "brier_std": 0.002090061060409635,
-    "fit_time_total_s": 2.9904664189671166,
-    "predict_time_total_s": 0.5871437090099789
+    "fit_time_total_s": 2.9856976669993855,
+    "predict_time_total_s": 0.5861070839991953
   }
 }
