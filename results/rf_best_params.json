@@ -1,0 +1,7 @@
+{
+  "n_estimators": 500,
+  "max_depth": 12,
+  "min_samples_leaf": 5,
+  "max_features": 0.3,
+  "class_weight": null
+}
