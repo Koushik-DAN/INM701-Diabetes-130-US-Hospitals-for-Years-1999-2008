@@ -1,0 +1,8 @@
+study,models,split,roc_auc,pr_auc,note
+Strack et al. (2014),Logistic regression (association study),first encounter per patient; no hold-out prediction metric,,,HbA1c measurement associated with lower readmission
+"Sarthak, Shukla and Tripathi (2020)",DNN with categorical embeddings,"first encounter per patient, SMOTE 1:1, 6-fold CV",0.974,,far above all other studies; evaluated on balanced data
+Shang et al. (2021),Random forest (down-sampling),"80/20, patient grouping not reported",0.661,,best of RF/NB/tree ensemble
+Emi-Johnson and Nkrumah (2025),XGBoost / LR / RF / DNN,"stratified 80/20, patient grouping not reported",0.667,,"LR 0.642, RF 0.630, DNN 0.579"
+"Taheri Moghadam and Jabin (2026, preprint)",Random forest / LR,stratified patient-grouped train/test,0.659,0.213,LR 0.648 / 0.200
+This work - Random Forest (5 seeds),Tuned random forest,"patient-grouped 80/20, grouped 5-fold CV for tuning",0.6762403130282795,0.23408474964945808,"test set, mean of 5 seeds"
+This work - Logistic Regression,Logistic regression,patient-grouped 80/20,0.6664352882652982,0.2112644993511764,test set
